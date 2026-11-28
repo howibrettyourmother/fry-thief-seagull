@@ -13,4 +13,4 @@ A silly beach game for Alex: be a cartoon seagull at Michigan beaches, splat bea
 Lifeguard Larry, Chef Frank's Fry Shack, the Sandcastle King, Beach Ball Bot and the Hot Dog Truck. Then "another summer" loops at higher difficulty.
 No hard game over: continue from the wave start or boss checkpoint (bosses keep their damage). Best score per difficulty saved on the device.
 
-Single self-contained `index.html` (all art is code, music is original chiptune, voices are offline TTS). Rebuild with `python3 src/build.py` (voices: `bash src/gen.sh`, icons: `python3 src/icon.py`).
+Single self-contained `index.html` (backgrounds and hero/item sprites are AI-generated art (src/art/*.webp, embedded), people, bosses, particles and buttons are code-drawn, music is original chiptune, voices are offline TTS). Rebuild with `python3 src/build.py` (voices: `bash src/gen.sh`, icons: `python3 src/icon.py`).

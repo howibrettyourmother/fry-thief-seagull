@@ -92,7 +92,9 @@ const AUD=(()=>{
       for(let i=0;i<4;i++){const s=t+0.05+i*0.04+rr(0,0.03);blip('sine',rr(500,900),rr(150,300),s,0.06,0.07)}}),
     mega:safe(()=>{const t=now(),G=g(0,sfxBus);env(G,t,0.002,0.25,0.9,0.5);n(t,1.2,f('lowpass',500,0.8,G));const B=g(0,sfxBus);env(B,t,0.002,0.1,0.5,0.4);const x=o('sine',140,t,0.7,B);x.frequency.exponentialRampToValueAtTime(30,t+0.6)}),
     charge:safe(()=>{const t=now();[60,64,67,72,76,79].forEach((m,i)=>blip('square',mtof(m),mtof(m),t+i*0.045,0.05,0.05))}),
-    click:safe(()=>{const t=now();blip('square',900,1300,t,0.05,0.07)})
+    click:safe(()=>{const t=now(),G=g(0,sfxBus);env(G,t,0.002,0.02,0.07,0.16);const x=o('sine',520,t,0.12,G);x.frequency.exponentialRampToValueAtTime(980,t+0.06);blip('triangle',1560,1560,t+0.015,0.05,0.04)}),
+    sparkle:safe(()=>{const t=now();[88,93,97,100,105].forEach((m,i)=>{const G=g(0,sfxBus);env(G,t+i*0.045,0.002,0.02,0.2,0.07);o('sine',mtof(m),t+i*0.045,0.26,G);const G2=g(0,sfxBus);env(G2,t+i*0.045,0.002,0.01,0.1,0.025);o('triangle',mtof(m+12),t+i*0.045,0.14,G2)})}),
+    star:safe((i)=>{const t=now(),m=[76,80,84][Math.min(2,i|0)||0];[0,7,12].forEach((d,j)=>{const G=g(0,sfxBus);env(G,t+j*0.06,0.002,0.04,0.45,0.1);o('triangle',mtof(m+d),t+j*0.06,0.5,G);const G2=g(0,sfxBus);env(G2,t+j*0.06,0.002,0.02,0.3,0.04);o('sine',mtof(m+d+12),t+j*0.06,0.35,G2)})})
   };
   // ---------- one voice at a time, with ducking ----------
   let curEnd=0,curPrio=0,queue=[];

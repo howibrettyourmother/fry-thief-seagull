@@ -1,9 +1,17 @@
 // ================= sprites: the gull, beachgoers, hazards, bosses (all vector, cached where static) =================
 function strokeL(w,c){X.lineWidth=w;X.strokeStyle=c;X.lineCap='round';X.lineJoin='round';X.stroke()}
-function fryCone(x,y,s,chili){s=s||1;X.save();X.translate(x,y);X.scale(s,s);const fc=['#ffd54f','#ffca28','#ffe082'];for(let i=0;i<6;i++){X.save();X.rotate((i-2.5)*0.13);X.fillStyle=fc[i%3];X.fillRect(-2.5,-20,5,18);X.restore()}
+function fryCone(x,y,s,chili){s=s||1;const im=art(chili?'chili':'fry');if(im){const w=31*s,h=w*im.height/im.width;X.drawImage(im,x-w/2,y-h*0.62,w,h);return}X.save();X.translate(x,y);X.scale(s,s);const fc=['#ffd54f','#ffca28','#ffe082'];for(let i=0;i<6;i++){X.save();X.rotate((i-2.5)*0.13);X.fillStyle=fc[i%3];X.fillRect(-2.5,-20,5,18);X.restore()}
   if(chili){ell(0,-12,11,6,'#ff8f00');circ(-4,-14,3,'#bf360c');circ(4,-12,3,'#8d2f12');circ(0,-17,2.5,'#ffca28')}X.beginPath();X.moveTo(-10,-6);X.lineTo(10,-6);X.lineTo(7,10);X.lineTo(-7,10);X.closePath();X.fillStyle=chili?'#6d4c41':'#e53935';X.fill();X.fillStyle=chili?'#ffca28':'#fff';X.fillRect(-3,-6,6,16);X.restore()}
 // ---- the hero: a goofy seagull with big eyes. facing right.
-function drawGull(x,y,o){const fl=Math.sin(o.flap),tilt=o.tilt||0;X.save();X.translate(x,y);X.rotate(tilt);
+// generated kawaii gull: two flap frames (wings up / wings down) + squash & stretch, eye anchored so the frame swap never jitters
+function drawGullArt(x,y,o){const up=art('gullup'),dn=art('gulldown');if(!up||!dn)return false;const fl=Math.sin(o.flap),tilt=o.tilt||0;
+  const sq=o.sq||0,wing=fl*0.06,sx=(1-wing*0.5)*(1+sq*0.22)*(1+(o.munch>0?Math.abs(Math.sin(T*30))*0.04:0)),sy=(1+wing)*(1-sq*0.2);
+  X.save();X.translate(x,y);X.rotate(tilt-fl*0.05);X.translate(20,-8);if(o.inv&&((T*14)|0)%2)X.globalAlpha=0.45;
+  const k=0.27,hi=fl>0.1,im=hi?up:dn,ex=hi?237:253,ey=hi?171:66;X.scale(k*sx,k*sy);X.drawImage(im,-ex+22/k*0.0,-ey,im.width,im.height);
+  X.restore();
+  if(o.carry){X.save();X.translate(x,y);X.rotate(tilt);const im2=art('fry');if(im2){const w=15;X.translate(38,-1);X.rotate(0.45);X.drawImage(im2,-w/2,-w*0.6,w,w*im2.height/im2.width)}X.restore()}
+  return true}
+function drawGull(x,y,o){if(drawGullArt(x,y,o))return;const fl=Math.sin(o.flap),tilt=o.tilt||0;X.save();X.translate(x,y);X.rotate(tilt);
   if(o.inv&&((T*14)|0)%2)X.globalAlpha=0.45;
   // back wing
   X.save();X.rotate(-0.2-fl*0.6);ell(-6,-6,30,9,'#b0bec5',-0.3);ell(-28,-10,8,5,'#37474f',-0.3);X.restore();
@@ -84,11 +92,11 @@ function drawShot(s){const k=s.k;
   else if(k==='fry'){X.save();X.translate(s.x,s.y);X.rotate(T*4);X.fillStyle=s.chili?'#ff8f00':'#ffd54f';X.fillRect(-9,-2.5,18,5);X.strokeStyle='#e0a800';X.lineWidth=1;X.strokeRect(-9,-2.5,18,5);X.restore()}
   else if(k==='heart'){X.save();X.translate(s.x,s.y+Math.sin(T*3)*3);X.fillStyle='#ff4d6d';heartP(0,0,13);X.fill();X.lineWidth=2;X.strokeStyle='#fff';X.stroke();X.restore();X.beginPath();X.moveTo(s.x,s.y+12);X.lineTo(s.x,s.y+30);strokeL(1.5,'#fff')}
   else if(k==='ring'){X.beginPath();X.arc(s.x,s.y,s.r,0,TAU);strokeL(5,'rgba(255,255,255,0.85)')}}
-function drawPoop(p){const k=p.small?0.75:1;X.save();X.translate(p.x,p.y);X.scale(k,k);ell(0,1,5.5,6.5,PD);ell(-0.5,0,5,6,PB);poly([-2.5,-4,0,-10,2.5,-4],PB);ell(-2,-1.5,1.6,2.4,PH);X.restore()}
+function drawPoop(p){const k=p.small?0.75:1,im=art('poop');if(im){const st=Math.min(0.28,Math.abs(p.vy||0)/2600);X.save();X.translate(p.x,p.y);X.rotate(Math.sin(T*14+p.x*0.1)*0.18);X.scale(k*(1-st*0.5),k*(1+st));const w=19;X.drawImage(im,-w/2,-w*0.58,w,w);X.restore();return}X.save();X.translate(p.x,p.y);X.scale(k,k);ell(0,1,5.5,6.5,PD);ell(-0.5,0,5,6,PB);poly([-2.5,-4,0,-10,2.5,-4],PB);ell(-2,-1.5,1.6,2.4,PH);X.restore()}
 
 function drawCar(c){const g=GY(),x=c.x;ell(x,g+2,58,6,'rgba(0,0,0,0.15)');X.fillStyle=c.c;rrect(x-58,g-34,116,24,10);X.fill();X.beginPath();X.moveTo(x-30,g-32);X.quadraticCurveTo(x-10,g-50,x+20,g-34);X.fillStyle=c.c;X.fill();
   X.fillStyle='rgba(180,230,255,0.8)';poly([x-26,g-36,x-14,g-50,x-8,g-50,x-14,g-36],'rgba(180,230,255,0.85)');circ(x-36,g-10,11,'#263238');circ(x+36,g-10,11,'#263238');circ(x-36,g-10,5,'#cfd8dc');circ(x+36,g-10,5,'#cfd8dc');
   circ(x-56,g-24,4,'#fff59d');X.fillStyle='rgba(255,255,255,0.5)';X.fillRect(x-48,g-30,90,3);txt('NEW!',x+30,g-22,10,'#fff');for(const s of c.splats)splatOn(x+s,g-36,0.8)}
 function poopSwirl(){ell(0,5,11.5,6.5,PD);ell(0,4,11,6,PB);ell(0,-1.5,8.5,5.5,PD);ell(0,-2,8,5,PB);ell(0,-6.5,5.5,4.2,PD);ell(0,-7,5,4,PB);poly([-2.2,-10,0,-15,2.2,-10],PB);ell(-5,2,3,1.6,PH);ell(-3,-3.5,2.2,1.2,PH);ell(-1.5,-8,1.4,1,PH)}
-function drawMega(p){X.save();X.translate(p.x,p.y);X.scale(2.4,2.4);poopSwirl();X.restore()}
+function drawMega(p){const im=art('mega');if(im){X.save();X.translate(p.x,p.y);X.rotate(Math.sin(T*9)*0.12);const w=62*(1+0.05*Math.sin(T*12));X.drawImage(im,-w/2,-w*0.62,w,w*im.height/im.width);X.restore();return}X.save();X.translate(p.x,p.y);X.scale(2.4,2.4);poopSwirl();X.restore()}
 function drawToupee(t){X.save();X.translate(t.x,t.y);X.rotate(t.rot);X.fillStyle=t.c;X.beginPath();X.ellipse(0,0,13,5,0,0,TAU);X.fill();poly([8,-2,18,2,9,3],t.c);X.restore()}

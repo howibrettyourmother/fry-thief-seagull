@@ -55,7 +55,19 @@ function buildBG(lv){const L=LEVELS[lv],TW=Math.max(1280,Math.ceil(W/80)*80),k=c
 function ensureBG(lv){if(!BG||BG.lv!==lv||BG.g!==genCache||BG.H!==H){buildBG(lv);BG.H=H}}
 function drawTile(c,par,y,h){const TW=BG.TW,off=((scroll*par)%TW+TW)%TW;X.drawImage(c,-off,y,TW,h);if(TW-off<W)X.drawImage(c,TW-off,y,TW,h)}
 const SANDTOP=()=>GY()-44;
-function drawBackdrop(lv){ensureBG(lv);const L=LEVELS[lv],g=SANDTOP();
+function drawBackdropArt(lv,g){const im=art('bg'+lv);if(!im)return false;const L=LEVELS[lv],dh=Math.max(g,W*1.1*im.height/im.width);
+  // far layer: generated photo, mirror-tiled, drifts very slowly; veil keeps the playfield readable
+  mirrorTile(im,scroll*0.05+T*1.5,g-dh,dh,W,X);
+  const v=X.createLinearGradient(0,g*0.35,0,g);v.addColorStop(0,'rgba(255,255,255,0)');v.addColorStop(1,'rgba(255,248,230,0.22)');X.fillStyle=v;X.fillRect(0,0,W,g+2);
+  // mid layer: soft drifting cloud wisps (code-drawn), different speeds = parallax
+  const wy=g-dh*0.43+4;for(let i=0;i<22;i++){const gx=((i*97.3-scroll*0.22)%(W+60)+W+60)%(W+60)-30,gy=wy+6+((i*53)%Math.max(20,g-wy-18)),tw=0.5+0.5*Math.sin(T*2.2+i*1.7),gw=8+(i%4)*5*(0.4+(gy-wy)/80);X.globalAlpha=0.18+0.45*tw;X.fillStyle='#fff';X.fillRect(gx,gy,gw,1.6);X.globalAlpha=1}
+  // ground: generated sand texture scrolls 1:1 with the play-field, lapping foam line on top
+  const sd=art('sand');if(sd)mirrorTile(sd,scroll,g,Math.max(H-g,60)+2,W,X);else{X.fillStyle=L.sand;X.fillRect(0,g,W,H-g)}
+  const gs=X.createLinearGradient(0,g,0,g+30);gs.addColorStop(0,'rgba(120,90,50,0.28)');gs.addColorStop(1,'rgba(120,90,50,0)');X.fillStyle=gs;X.fillRect(0,g,W,30);
+  X.fillStyle='rgba(255,255,255,0.88)';X.beginPath();X.moveTo(0,g);for(let x=0;x<=W;x+=16)X.lineTo(x,g+4+3*Math.sin(x*0.05+T*2.5));X.lineTo(W,g);X.closePath();X.fill();
+  X.fillStyle='rgba(255,255,255,0.4)';X.beginPath();X.moveTo(0,g-5);for(let x=0;x<=W;x+=16)X.lineTo(x,g-1+4*Math.sin(x*0.04-T*1.7));X.lineTo(W,g-5);X.closePath();X.fill();
+  return true}
+function drawBackdrop(lv){const g0=SANDTOP();if(drawBackdropArt(lv,g0))return;ensureBG(lv);const L=LEVELS[lv],g=SANDTOP();
   if(!BG.sky||BG.skyH!==H){const gr=X.createLinearGradient(0,0,0,g);gr.addColorStop(0,L.sky[0]);gr.addColorStop(1,L.sky[1]);BG.sky=gr;BG.skyH=H}
   X.fillStyle=BG.sky;X.fillRect(0,0,W,g+2);
   blit(spr('sun'+lv,90,90,()=>{circ(0,0,42,'rgba(255,240,150,0.35)');circ(0,0,30,lv===3?'#ffb74d':'#ffe066')}),W-70,TOP+150);

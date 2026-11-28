@@ -29,7 +29,7 @@ function spawnBoss(){const k=['larry','chef','king','bot','truck','ferry'][lv],d
 function bossSay(s){if(boss){boss.say=s;boss.sayT=2.2}}
 function waveEnd(){// gross-out stats card; no-hit waves pay a multiplier
   const pts=score-WV.s0;let bonus=0,mult=1;if(WV.hits===0){noHit++;mult=Math.min(2.5,1.5+0.25*(noHit-1));bonus=Math.round(pts*(mult-1));score+=bonus;setTimeout(()=>say('perfect',2),900)}else noHit=0;
-  card={boss:wave===2,rows:[['Butts Bombed',WV.splats],['Fries Yoinked',WV.fries],['Dads Ruined',WV.dads],['Toupees Launched',WV.toupees],['Mega Dumps',WV.megas],['Hits Taken',WV.hits],['Continues (run)',oopsN]],pts,bonus,mult};
+  card={boss:wave===2,rows:[['Butts Bombed',WV.splats],['Fries Yoinked',WV.fries],['Dads Ruined',WV.dads],['Toupees Launched',WV.toupees],['Mega Dumps',WV.megas],['Hits Taken',WV.hits],['Continues (run)',oopsN]],pts,bonus,mult,stars:WV.hits===0?3:WV.hits<=2?2:1,sh:0};
   state='stats';stT=0;shots=shots.filter(s=>s.good&&s.k!=='heart');poops=[];resetInput();saveBest();AUD.SFX.fanfare();setTimeout(()=>AUD.SFX.fart(wave===2?1:[1,7,11],1),900);say(wave===2?'d'+(lv+1):'wave',3);
   if(wave===2){unlockLv=Math.max(unlockLv,Math.min(LEVELS.length,lv+2));LS.set('unlock',unlockLv)}}
 function nextFromStats(){if(wave<2)startWave(wave+1);else if(lv===LEVELS.length-1)finish();else startLevel(lv+1)}
@@ -42,6 +42,7 @@ function respawn(){// continue: full hearts, back to the start of this wave (bos
 // ---------- fx ----------
 function burst(x,y,n,cols,sp,r){for(let i=0;i<n&&parts.length<(boss?110:170);i++){const a=R()*TAU,v=rr(0.3,1)*(sp||160);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:rr(0.4,0.8),r:rr(2,r||5),c:pick(cols)})}}
 function float(s,x,y,c){if(floats.length<14)floats.push({s,x,y,t:0,c:c||'#fff'})}
+function sparkle(x,y,n){for(let i=0;i<(n||8)&&parts.length<(boss?110:170);i++){const a=R()*TAU,v=rr(0.4,1)*150;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:0,life:rr(0.5,0.9),r:rr(4,8),c:pick(['#fff59d','#ffd23f','#ffffff','#ffab91']),star:1,rot:rr(0,6),vr:rr(-6,6)})}}
 function confetti(n){for(let i=0;i<n&&parts.length<(boss?110:170);i++)parts.push({x:rr(0,W),y:TOP-10,vx:rr(-40,40),vy:rr(60,180),t:0,life:rr(1.6,3),r:rr(3,6),c:pick(['#ffd23f','#ff5d8f','#4fc3f7','#81c784','#ff8a26','#b388ff']),conf:1,rot:rr(0,6)})}
 // ---------- spawning ----------
 function mkPerson(k,x){const p={k,x:x||W+50,dir:-1,walk:0,skin:pick(SKINS),shirt:pick(SHIRTS),shorts:pick(SHIRTS),hair:pick(HAIRS),hat:R()<0.25&&k!=='toupee'&&k!=='dad'?pick(['#fff','#ffd23f','#ff7043']):null,towel:pick(SHIRTS),
@@ -78,7 +79,7 @@ function dadRuined(dd,car){WV.dads++;RUN.dads++;if(car){bubble(dd,'NOT MY NEW CA
 function eatFry(n,chili){fries(n);if(chili){chiliT=6;say('chili',3);AUD.SFX.fart(11,1);float('CHILI CHEESE MODE!',gull.x,gull.y-50,'#ff8f00')}}
 function fries(n){WV.fries+=n;RUN.fries+=n;fryM=Math.min(100,fryM+30*n);if(hangry&&fryM>20){hangry=0}megaN+=n;if(megaN>=megaNeed()&&megaC<2){megaN=0;megaC++;AUD.SFX.charge();float('MEGA DUMP READY!',gull.x,gull.y-60,'#ffd23f')}}
 function stealFries(p){const ch=p.chili;p.fries=0;p.mood='mad';p.arm=-2.4;bubble(p,pick(['MY FRIES!','HEY!','NOOO!','THIEF!']));gull.carry=1.2;gull.munch=0.9;addScore(100,p.x,GY()-120,'#ffd23f');AUD.SFX.munch();
-  burst(gull.x+40,gull.y,12,['#ffd54f','#ffca28','#fff59d'],160,4);if(R()<0.35)setTimeout(()=>AUD.SFX.fart([2,10,0]),450);if(!ch)say(pick(['mine','myfries','noo','fries','mine','yum']),2);eatFry(1,ch);setTimeout(()=>{p.run=1;p.dir=-1},900)}
+  burst(gull.x+40,gull.y,12,['#ffd54f','#ffca28','#fff59d'],160,4);sparkle(gull.x+40,gull.y,10);AUD.SFX.sparkle();gull.sqT=T;if(R()<0.35)setTimeout(()=>AUD.SFX.fart([2,10,0]),450);if(!ch)say(pick(['mine','myfries','noo','fries','mine','yum']),2);eatFry(1,ch);setTimeout(()=>{p.run=1;p.dir=-1},900)}
 // ---------- shot patterns ----------
 function lead(t){return{x:gull.x+gull.vx*t*0.8,y:gull.y+gull.vy*t*0.5}}
 function lob(x,y,tx,ty,t,g){return{vx:(tx-x)/t,vy:(ty-y-0.5*g*t*t)/t}}
@@ -180,7 +181,7 @@ function bossHit(po,dmg){const b=boss;b.hp-=dmg;b.hits++;b.flash=0.12;AUD.SFX.bo
   const ph=b.hp>b.max*0.66?1:b.hp>b.max*0.33?2:3;if(ph>b.ph&&b.hp>0){b.ph=ph;b.at=1.2;banner={s:'PHASE '+ph+'!',t:0};say('t'+(lv+1),3);bossSay(pick(BOSS[b.k].taunts));AUD.SFX.warn();shake=10}
   if(b.hp<=0){b.hp=0;b.st='down';b.t=0;shots=shots.filter(s=>s.good);AUD.SFX.bossDown();AUD.SFX.fart(3,1);addScore(1500,b.x,GY()-260,'#ffe14d');confetti(60);bossSay(['MY WHISTLE IS FULL OF POOP!','THAT\'S NOT MY SECRET SAUCE!','IT SMELLS LIKE A PORTA POTTY!','TOO. MUCH. POOP.','MY HOT DOGS!','MY FERRY IS FULL OF FUDGE POOP!'][lv]);earnSticker(lv)}}
 // ---------- poop ----------
-function dropPoop(){const ch=chiliT>0;poops.push({x:gull.x-6+(ch?rr(-8,8):0),y:gull.y+14,vx:gull.vx*0.3+(ch?rr(-40,40):0),vy:80,small:ch});gull.cd=ch?0.07:hangry?0.5:0.2;poopN++;
+function dropPoop(){gull.sqT=T;const ch=chiliT>0;poops.push({x:gull.x-6+(ch?rr(-8,8):0),y:gull.y+14,vx:gull.vx*0.3+(ch?rr(-40,40):0),vy:80,small:ch});gull.cd=ch?0.07:hangry?0.5:0.2;poopN++;
   if(ch){if(T>=fartT){AUD.SFX.fart([6,8,6,5]);fartT=T+0.4}}else{AUD.SFX.plop();if(R()<0.18)AUD.SFX.fart([2,0,4,10]);if(poopN===1||R()<0.05)say(pick(['bombs','bombs','splat']),1)}}
 function dropMega(){megaC--;WV.megas++;RUN.megas++;poops.push({x:gull.x-6,y:gull.y+20,vx:gull.vx*0.25,vy:40,mega:1});AUD.SFX.fart(1,1);say('mega',3);float('MEGA DUMP!',gull.x,gull.y-50,'#ffd23f')}
 function megaBoom(x){const g=GY(),R0=120;shake=16;AUD.SFX.mega();AUD.SFX.fart(3,1);burst(x,g-20,40,['#8b5a2b','#5a3517','#c8925a','#6d4520'],420,8);
